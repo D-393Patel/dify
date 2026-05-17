@@ -1,6 +1,7 @@
-from typing import Union
+from collections.abc import Mapping
+from typing import Any, Union
 
-from pydantic import BaseModel
+from pydantic import BaseModel, field_validator
 
 from core.rag.entities import RerankingModelConfig, WeightedScoreConfig
 from core.rag.index_processor.index_processor_base import SummaryIndexSettingDict
@@ -101,3 +102,13 @@ class KnowledgeIndexNodeData(BaseNodeData):
     index_chunk_variable_selector: list[str]
     indexing_technique: str | None = None
     summary_index_setting: SummaryIndexSettingDict | None = None
+
+    @field_validator("summary_index_setting", mode="before")
+    @classmethod
+    def normalize_summary_index_setting(cls, value: Any) -> Any:
+        if value is None or not isinstance(value, Mapping):
+            return value
+
+        normalized = {key: item for key, item in value.items() if item is not None}
+        normalized.setdefault("enable", False)
+        return normalized

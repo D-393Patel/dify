@@ -147,6 +147,25 @@ class TestKnowledgeIndexNode:
         assert node.index_processor == mock_index_processor
         assert node.summary_index_service == mock_summary_index_service
 
+    def test_node_data_accepts_null_summary_index_setting_fields(self):
+        """Test disabled summary settings with null fields are normalized."""
+        node_data = KnowledgeIndexNodeData.model_validate(
+            {
+                "title": "Knowledge Index",
+                "type": "knowledge-index",
+                "chunk_structure": "general_structure",
+                "index_chunk_variable_selector": ["start", "chunks"],
+                "summary_index_setting": {
+                    "enable": None,
+                    "model_name": None,
+                    "model_provider_name": None,
+                    "summary_prompt": None,
+                },
+            }
+        )
+
+        assert node_data.summary_index_setting == {"enable": False}
+
     def test_run_without_dataset_id(
         self,
         mock_graph_init_params,
